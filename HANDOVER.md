@@ -4,6 +4,7 @@ Stanje: 1. 12. 2026. Nastalo kao kopija zagrebačke karte (repozitorij `fspirane
 
 ## Što stranica radi
 
+- **Tri taba: Karta / Program / Cijene.** Na mobitelu je traka s tabovima na dnu ekrana, a na računalu su tabovi ispod naslova. Odabir dana (Danas / 3 dana / Vikend / Tjedan / Sve) zajednički je za Kartu i Program. Program pokazuje sve događaje po satima neovisno o filtrima karte; dodir na događaj otvara lokaciju na karti. „Korisno“, „Izvan karte“ i izvori su sklopljeni na dnu Programa. `#program` i `#cijene` u adresi otvaraju taj tab.
 - **2.5D ilustrirana karta središta Osijeka u SVG-u.** Ulice, Drava, parkovi i tramvajske pruge su iz OpenStreetMapa (`geo.js`). Ručno su nacrtane znamenitosti: konkatedrala sv. Petra i Pavla, HNK, Kužni pil, Rektorat (Glavna straža), crkva sv. Mihaela, Školjka, Sokolski dom, Kulturni centar i Pješački most.
 - **Adventske lokacije:** 25 kućica na Trgu Svetog Trojstva, bor i adventski vijenac na Trgu Ante Starčevića, klizalište Sokol Centar, lunapark s panoramskim kotačem, Adventski LABUS u Rektoratu, božićni tramvaj.
 - **Živi detalji:** panoramski kotač se okreće, božićni tramvaj vozi od Trga Ante Starčevića do Tvrđe i natrag, labudovi plivaju Dravom, klizači kruže. Uz `prefers-reduced-motion` sve stoji.

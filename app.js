@@ -258,19 +258,24 @@ function render(){
       ev=one.length?one.slice(0,3).join(' · ')+(one.length>3?` · +${one.length-3}`:''):[...new Set(ds.flatMap(d=>evOn(l,d).map(e=>(e[2]&&e[0]===''?e[2]+' ':'')+e[3])))].join(' · ')}
     return `<li><button data-id="${l.id}"><span class="dot" style="background:${CATS[l.c].c}"></span><span><b>${esc(l.n)}</b>${l.g?'<span class="tag">cjenik</span>':''}<small>${esc(ev)}</small></span></button></li>`}).join('')
     :'<li class="mut" style="padding:10px 0">Nema lokacija za odabrane filtre.</li>');
+  // Program: neovisno o filtrima karte – svi događaji za odabrane dane
   const out=document.getElementById('dayout');
-  if(day){const multi=day2&&day2!=day;let h='';
-    for(const d of days()){const sp=v.flatMap(l=>evOn(l,d).filter(e=>!e[4]&&e[2]).map(e=>[e[2],e[3],l.n])).sort((a,b)=>tkey(a[0]).localeCompare(tkey(b[0])));
+  if(day){const multi=day2&&day2!=day,pv=L.filter(l=>days().some(d=>evOn(l,d).length));let h='';
+    for(const d of days()){const sp=pv.flatMap(l=>evOn(l,d).filter(e=>!e[4]&&e[2]).map(e=>[e[2],e[3],l.n,l.id])).sort((a,b)=>tkey(a[0]).localeCompare(tkey(b[0])));
       if(multi&&sp.length)h+=`<div class="dhead">${['Nedjelja','Ponedjeljak','Utorak','Srijeda','Četvrtak','Petak','Subota'][new Date(d+'T12:00').getDay()]}, ${fmt(d)}${d==today?'<span class="today">danas</span>':''}</div>`;
-      h+=sp.map(e=>`<div class="ev"><time>${esc(e[0])}</time><span>${esc(e[1])}<br><span class="mut">${esc(e[2])}</span></span></div>`).join('')}
-    out.innerHTML=`<b style="color:var(--ink)">${rangeTxt()}</b>${!multi&&day==today?'<span class="today">danas</span>':''} – ${v.length} aktivnih lokacija`+(h||'<br>Nema posebnih događanja s točnim satom; kućice i instalacije rade.');}
-  else out.textContent='Prikazane su sve lokacije. Odaberi datum za program tog dana.';
+      h+=sp.map(e=>`<button class="ev" data-id="${e[3]}"><time>${esc(e[0])}</time><span>${esc(e[1])}<small>${esc(e[2])} ›</small></span></button>`).join('')}
+    const allday=pv.filter(l=>days().some(d=>evOn(l,d).some(e=>e[4]||!e[2])));
+    out.innerHTML=`<p class="psum"><b>${rangeTxt()}</b>${!multi&&day==today?'<span class="today">danas</span>':''} · ${pv.length} aktivnih lokacija</p>`+(h||'<p class="mut">Nema događanja s točnim satom.</p>')+
+      (allday.length?`<div class="dhead">Otvoreno cijeli dan</div><div class="allday">${allday.map(l=>`<button data-id="${l.id}"><i style="background:${CATS[l.c].c}"></i>${esc(l.n.split(' – ')[0])}</button>`).join('')}</div>`:'')}
+  else out.innerHTML='<p class="mut">Odaberi <b>Danas</b>, <b>Vikend</b>, <b>Tjedan</b> ili datum gore i ovdje se pojavi program po satima.</p>';
   document.getElementById('chips').innerHTML=Object.entries(CATS).map(([k,c])=>`<button class="chip" data-cat="${k}" aria-pressed="${on.has(k)}"><i style="background:${c.c}"></i>${c.n}</button>`).join('');
   for(const b of document.querySelectorAll('.seg [data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode==mode);
 }
 function menu(g){return `<table class="menu">${g.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`}
 document.getElementById('gastro').innerHTML=L.filter(l=>l.g).map(l=>`<details class="gz"><summary>${esc(l.n)} <span class="mut" style="font:14px Figtree,sans-serif">${l.g.length} stavki</span></summary>${menu(l.g)}</details>`).join('');
 function show(id){
+  const jump=tab!='karta';if(jump)setTab('karta',{hash:false});
+  ensureFit();
   sel=id;const l=L.find(x=>x.id==id),d=document.getElementById('detail');
   const evs=l.e.filter(e=>!e[4]).sort((a,b)=>a[0].localeCompare(b[0]));
   const runs=l.e.filter(e=>e[4]);
@@ -281,15 +286,28 @@ function show(id){
    (runs.length?`<p class="meta">${runs.map(e=>`${esc(e[3])}: ${fmt(e[0])} – ${fmt(e[1])}`).join('<br>')}</p>`:'')+
    (l.wk?`<p class="meta">${Object.values(l.wk).map(w=>esc(w[1])+' ('+esc(w[0])+')').join(' · ')}</p>`:'')+
    (evs.length?evs.map(e=>`<div class="ev"><time>${fmt(e[0])}</time><span>${e[2]?'<b>'+esc(e[2])+'</b> ':''}${esc(e[3])}</span></div>`).join(''):'')+
-   (l.g?`<h3 style="font-size:19px;margin-top:14px">Cjenik</h3>`+menu(l.g):'');
+   (l.g?`<h3 style="font-size:19px;margin-top:14px">Cjenik</h3>`+menu(l.g)+`<button class="tocij">Sve cijene ›</button>`:'');
   render();
   const[x,y]=P(l.la,l.lo),mob=matchMedia('(max-width:900px)').matches;
-  if(mob){vb.x=x-vb.w/2;vb.y=y-vb.h*.28;setVB();document.getElementById('mapbox').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(mob){vb.x=x-vb.w/2;vb.y=y-vb.h*.28;setVB();document.getElementById('mapbox').scrollIntoView({behavior:jump?'auto':'smooth',block:'start'})}
   else if(x<vb.x||x>vb.x+vb.w||y<vb.y||y>vb.y+vb.h){vb.x=x-vb.w/2;vb.y=y-vb.h/2;setVB()}
   if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);
   if(!mob)d.scrollIntoView({block:'nearest'});
   d.querySelector('.close').focus({preventScroll:true});
 }
+// tabovi: Karta / Program / Cijene (#program i #cijene u adresi)
+const TABS=['karta','program','cijene'];let tab='karta';
+// karta skrivena pri učitavanju nema veličinu: namjesti prikaz čim postane vidljiva
+function ensureFit(){if(!fit.done&&svg.clientWidth&&svg.clientHeight){fit();fit.done=1;renderMap()}}
+function setTab(t,o={}){tab=t;document.body.dataset.tab=t;
+  for(const b of document.querySelectorAll('.tabs [data-tab]'))b.setAttribute('aria-selected',b.dataset.tab==t);
+  for(const p of document.querySelectorAll('[data-pane]'))p.hidden=!p.dataset.pane.split(' ').includes(t);
+  if(t=='karta')ensureFit();
+  if(t!='karta'&&sel){sel=null;document.getElementById('detail').hidden=true;renderMap()}
+  if(o.hash!==false){const h=t=='karta'?'':'#'+t;if(location.hash!=h)history.replaceState(null,'',location.pathname+location.search+h)}
+  if(o.scroll){const tb=document.querySelector('.toolbar'),y=tb.getBoundingClientRect().top+scrollY-8;if(scrollY>y||matchMedia('(max-width:900px)').matches)scrollTo({top:Math.max(0,y),behavior:'smooth'})}}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab,{scroll:true})});
+document.getElementById('dayout').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)show(b.dataset.id)});
 function hide(){const d=document.getElementById('detail');if(d.hidden)return;sel=null;d.hidden=true;history.replaceState(null,'',location.pathname+location.search);render()}
 // pan/zoom
 const vb={x:0,y:0,w:W,h:H};
@@ -325,11 +343,12 @@ document.getElementById('list').addEventListener('click',e=>{if(e.target.closest
 {const n=document.querySelector('.note'),go=()=>n.classList.add('gone');svg.addEventListener('pointerdown',go,{once:true});svg.addEventListener('wheel',go,{once:true});setTimeout(go,8000)}
 document.getElementById('detail').addEventListener('click',async e=>{
   if(e.target.closest('.close'))hide();
+  if(e.target.closest('.tocij')){setTab('cijene',{scroll:true});return}
   const sb=e.target.closest('.share');if(sb){const l=L.find(x=>x.id==sel),url=location.href;
     try{if(navigator.share)await navigator.share({title:l.n,text:'Advent u Osijeku: '+l.n,url});else{await navigator.clipboard.writeText(url);sb.textContent='Poveznica kopirana ✓'}}catch(err){}}
 });
 addEventListener('keydown',e=>{if(e.key=='Escape')hide()});
-addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(L.some(l=>l.id==id))show(id);else hide()});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(TABS.includes(id))setTab(id,{hash:false});else if(L.some(l=>l.id==id))show(id);else{setTab('karta',{hash:false});hide()}});
 document.getElementById('search').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 const setDay=d=>{day=d;day2=null;mode=!d?'all':d==todayIn?'today':null;dIn.value=d||'';render()};
 dIn.addEventListener('change',()=>setDay(dIn.value||null));
@@ -364,5 +383,5 @@ new ResizeObserver(()=>{if(!svg.clientWidth||!svg.clientHeight)return;if(!fit.do
   for(const f of fl){f.y+=f.s;f.x+=Math.sin(t/1500+f.o)*.3;if(f.y>h2){f.y=-4;f.x=Math.random()*w2}cx2.beginPath();cx2.arc(f.x,f.y,f.r,0,6.283);cx2.fill()}
   requestAnimationFrame(tick)};requestAnimationFrame(tick)}}
 window.__r=1;setDay(today>=SEASON[0]&&today<=SEASON[1]?today:null);
-{const id=location.hash.slice(1);if(L.some(l=>l.id==id))requestAnimationFrame(()=>show(id))}
+{const id=location.hash.slice(1);if(TABS.includes(id))setTab(id,{hash:false});else if(L.some(l=>l.id==id))requestAnimationFrame(()=>show(id))}
 }

@@ -187,3 +187,41 @@ img,svg,table{max-width:100%}
 /* stranica se nikad ne pomiče u stranu; u stranu se pomiče samo karta unutar svog okvira */
 html,body{width:100%;overscroll-behavior-x:none}
 .wrap>*,header>*{min-width:0}
+
+/* ---- tabovi: Karta / Program / Cijene ---- */
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 max(3vw,16px) 12px}
+.tabs{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:500;font-size:15px;color:var(--mut);background:none;border:0;border-radius:10px;min-height:42px;padding:0 16px;cursor:pointer}
+.tabs svg{width:20px;height:20px}
+.tabs button[aria-selected=true]{color:var(--bg);background:var(--gold);font-weight:700}
+.tabs button:not([aria-selected=true]):hover{color:var(--ink)}
+.daybar{display:flex;align-items:center;gap:8px;flex:1 1 420px;flex-wrap:wrap}
+.daybar .day{flex:0 1 230px}.daybar .seg{flex:1 1 320px;margin-top:0;width:auto}
+.pane[hidden]{display:none!important}
+.progpane{padding:0 max(3vw,16px) 24px;max-width:900px}
+.progpane h2{font-size:26px;margin-bottom:4px}
+.progpane #dayout{max-height:none;overflow:visible}
+.psum{margin:0 0 6px;color:var(--mut)}.psum b{color:var(--ink)}
+button.ev{all:unset;box-sizing:border-box;display:flex;gap:14px;width:100%;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;font-size:16px}
+button.ev:hover,button.ev:focus-visible{background:#ffffff08;outline:none}
+button.ev time{min-width:62px}
+button.ev small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.allday{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.allday button{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;min-height:36px;padding:0 12px;cursor:pointer}
+.allday i{width:8px;height:8px;border-radius:50%}
+.info{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.info summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style-position:inside}
+.info .band{padding-top:0}
+.tocij{margin-top:10px;font:inherit;font-size:14px;font-weight:500;color:var(--gold);background:none;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer}
+.foot{padding:8px max(3vw,16px) 24px}
+@media(max-width:900px){
+  .toolbar{padding:0 16px 8px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:0;border-width:1px 0 0;padding:4px 6px calc(4px + env(safe-area-inset-bottom));background:#0c231cf2;backdrop-filter:blur(8px);justify-content:space-around}
+  .tabs button{flex:1;flex-direction:column;gap:2px;font-size:12px;min-height:54px;padding:0 4px;justify-content:center}
+  .tabs svg{width:22px;height:22px}
+  .tabs button[aria-selected=true]{background:none;color:var(--gold)}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  #detail{bottom:calc(63px + env(safe-area-inset-bottom))}
+  .daybar{flex-basis:100%}.daybar .day,.daybar .seg{flex:1 1 100%}
+  .progpane{padding:0 16px 16px}
+}

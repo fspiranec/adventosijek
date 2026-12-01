@@ -43,7 +43,19 @@
   </figure>
 </header>
 
-<div class="wrap">
+<div class="toolbar">
+  <nav class="tabs" role="tablist" aria-label="Prikaz"><button role="tab" data-tab="karta" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Karta</span></button><button role="tab" data-tab="program" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17 M8 3v4 M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.5" cy="14.5" r="1.3" fill="currentColor"/></svg><span>Program</span></button><button role="tab" data-tab="cijene" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.6a4.4 4.4 0 1 0 0 6.8 M6.8 10.8h6 M6.8 13.2h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Cijene</span></button></nav>
+  <div class="daybar pane" id="daybar" data-pane="karta program" role="group" aria-label="Odabir dana">
+      <div class="day">
+        <input type="date" id="date" min="2026-11-28" max="2026-12-31" aria-label="Odaberi datum">
+        <button id="prev" aria-label="Dan ranije">‹</button><button id="next" aria-label="Dan kasnije">›</button>
+        </div>
+      <div class="seg" role="group" aria-label="Raspon"><button data-mode="today">Danas</button><button data-mode="3">3 dana</button><button data-mode="wknd">Vikend</button><button data-mode="week">Tjedan</button><button data-mode="all">Sve</button>
+      </div>
+  </div>
+</div>
+
+<div class="wrap pane" data-pane="karta">
   <div>
     <div class="chips" id="chips"></div>
     <div class="mapbox" id="mapbox">
@@ -57,37 +69,20 @@
   <aside class="side">
     <div class="panel" id="detail" role="dialog" aria-label="Detalji lokacije" hidden></div>
     <div class="panel">
-      <h3 style="font-size:20px;margin-bottom:8px">Što je na dan…</h3>
-      <div class="day">
-        <input type="date" id="date" min="2026-11-28" max="2026-12-31" aria-label="Odaberi datum">
-        <button id="prev" aria-label="Dan ranije">‹</button><button id="next" aria-label="Dan kasnije">›</button>
-        </div>
-      <div class="seg" role="group" aria-label="Raspon"><button data-mode="today">Danas</button><button data-mode="3">3 dana</button><button data-mode="wknd">Vikend</button><button data-mode="week">Tjedan</button><button data-mode="all">Sve</button>
-      </div>
-      <div id="dayout" class="mut" style="margin-top:8px"></div>
-    </div>
-    <div class="panel">
       <input id="search" type="search" placeholder="Traži lokaciju ili događaj…" aria-label="Traži">
       <ul class="list" id="list"></ul>
     </div>
   </aside>
 </div>
 
-<section class="band" style="display:block;padding-bottom:8px">
-  <h2 style="font-size:clamp(26px,3vw,34px);margin-bottom:6px">Što se jede i pije – cijene 2026.</h2>
-  <p class="mut" style="margin:0">Grad Osijek je za ovaj Advent ograničio cijene: svaka kućica mora imati barem dva pića i jedno jelo po ograničenoj cijeni. Ograničenje vrijedi samo za odabrane proizvode, pa se na terenu vide i više cijene (npr. kuhano vino 2–4 €, fritule s preljevom do 5 €). Cijene s terena iz obilazaka SiB.hr i Glasa Slavonije na dan otvorenja, 28. 11. 2026.</p>
-  <div class="prices">
-    <div><b>do 2 €</b><span>kuhano vino 0,2 l ili čaj (ograničeno)</span></div>
-    <div><b>do 3 €</b><span>fritule 130 g, hot dog, langošica (ograničeno)</span></div>
-    <div><b>3–5 €</b><span>fritule s preljevom</span></div>
-    <div><b>7–10 €</b><span>sarma, pljeskavica, burgeri</span></div>
-    <div><b>7 / 5 €</b><span>panoramski kotač (odrasli / djeca)</span></div>
-    <div><b>4 €</b><span>klizanje (+3 € klizaljke)</span></div>
+<section class="pane progpane" data-pane="program" hidden>
+  <div class="panel">
+    <h2>Program</h2>
+    <div id="dayout"></div>
   </div>
-  <div id="gastro"></div>
-</section>
-
-<section class="band">
+<details class="info">
+<summary>Korisno, izvan karte i izvori</summary>
+<div class="band">
   <div>
     <h2>Izvan karte</h2>
     <ul id="outer"></ul>
@@ -105,7 +100,6 @@
   <div>
     <h2>Izvori</h2>
     <p class="mut">Program prema Turističkoj zajednici grada Osijeka; cijene iz medijskih obilazaka. Stanje 1. 12. 2026.</p>
-    <p class="mut">Neslužbena karta – nije povezana s Turističkom zajednicom grada Osijeka ni organizatorima Adventa. Za službene informacije vrijedi tzosijek.hr. Podloga karte © OpenStreetMap contributors.</p>
     <ul class="mut">
       <li><a href="https://www.tzosijek.hr/advent-u-osijeku-2026-1517">TZ grada Osijeka – Advent u Osijeku 2026. (10. 11.)</a></li>
       <li><a href="https://sib.net.hr/dogadjanja/1290716/advent-u-osijeku-2026-program/">SiB.hr – program po danima (11. 11.)</a></li>
@@ -117,7 +111,27 @@
       <li><a href="https://www.openstreetmap.org/copyright">OpenStreetMap – podloga karte</a></li>
     </ul>
   </div>
+</div>
+</details>
 </section>
+
+<section class="band pane" data-pane="cijene" style="display:block;padding-bottom:8px" hidden>
+  <h2 style="font-size:clamp(26px,3vw,34px);margin-bottom:6px">Što se jede i pije – cijene 2026.</h2>
+  <p class="mut" style="margin:0">Grad Osijek je za ovaj Advent ograničio cijene: svaka kućica mora imati barem dva pića i jedno jelo po ograničenoj cijeni. Ograničenje vrijedi samo za odabrane proizvode, pa se na terenu vide i više cijene (npr. kuhano vino 2–4 €, fritule s preljevom do 5 €). Cijene s terena iz obilazaka SiB.hr i Glasa Slavonije na dan otvorenja, 28. 11. 2026.</p>
+  <div class="prices">
+    <div><b>do 2 €</b><span>kuhano vino 0,2 l ili čaj (ograničeno)</span></div>
+    <div><b>do 3 €</b><span>fritule 130 g, hot dog, langošica (ograničeno)</span></div>
+    <div><b>3–5 €</b><span>fritule s preljevom</span></div>
+    <div><b>7–10 €</b><span>sarma, pljeskavica, burgeri</span></div>
+    <div><b>7 / 5 €</b><span>panoramski kotač (odrasli / djeca)</span></div>
+    <div><b>4 €</b><span>klizanje (+3 € klizaljke)</span></div>
+  </div>
+  <div id="gastro"></div>
+</section>
+
+<footer class="foot">
+    <p class="mut">Neslužbena karta – nije povezana s Turističkom zajednicom grada Osijeka ni organizatorima Adventa. Za službene informacije vrijedi tzosijek.hr. Podloga karte © OpenStreetMap contributors.</p>
+</footer>
 
 <script src="data.js"></script>
 <script src="geo.js"></script>
