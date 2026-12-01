@@ -1,0 +1,189 @@
+/*
+VOICE: festive but useful, like a good city guide handed out at the tram stop.
+IDEA: a lit-up night map of the centre, where every Advent spot is a glowing bulb on a garland.
+PICTURE: the hand-drawn SVG map of Donji and Gornji grad, with the Green Horseshoe and the Upper Town as shapes.
+COLOUR and TYPE: pine night #0f2a22, warm bulb gold #ffc65c, cranberry #e0465a; Young Serif titles + Figtree.
+LAYOUT: map large on the left, a list/day planner on the right; stacks under 900px.
+*/
+:root{color-scheme:dark;--bg:#0c231c;--bg2:#12322a;--ink:#f6efe1;--mut:#b8c7bd;--gold:#ffc65c;--red:#e0465a;--line:#2a5144;--street:#3d6a5b;--park:#164036}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0;line-height:1.08;text-wrap:balance}
+a{color:var(--gold)}
+header{padding:22px max(3vw,16px) 12px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(30px,4.4vw,46px)}
+header p{margin:4px 0 0;color:var(--mut)}
+.wrap{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;padding:0 max(3vw,16px) 24px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;background:#0a1d17;border:1px solid var(--line);border-radius:14px;overflow:hidden;height:min(74vh,720px);min-height:420px;touch-action:none}
+.mapbox svg{width:100%;height:100%;display:block;cursor:grab}
+.mapbox svg.drag{cursor:grabbing}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button,.chip,.day button{font:inherit;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;cursor:pointer}
+.zoom button{font-size:22px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.note{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--mut);background:#0a1d17cc;padding:2px 8px;border-radius:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:0 12px;font-size:15px}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{opacity:.45}
+.side{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.day{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.day input{font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;color-scheme:dark}
+.day button{padding:0 12px}
+#search{width:100%;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;margin-bottom:10px}
+.list{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto}
+.list li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;width:100%;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.list li button:hover,.list li button:focus-visible{background:#ffffff0d}
+.list b{font-weight:500}.list small{display:block;color:var(--mut);font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:6px}
+.ev{display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 10px;margin:8px 0 0}
+.ev time{color:var(--gold);white-space:nowrap;font-weight:700}
+#detail h2{font-size:26px;margin-bottom:4px}
+#detail .meta{color:var(--mut);font-size:14px}
+#detail ul{padding-left:18px;margin:8px 0}
+#detail .menu{display:block;max-height:42vh;overflow:auto}
+.close{float:right;background:none;border:0;color:var(--mut);font-size:24px;min-width:44px;min-height:44px;cursor:pointer}
+.band{padding:8px max(3vw,16px) 36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.band h2{font-size:24px;margin-bottom:8px}
+.band ul{margin:0;padding-left:18px}.band li{margin:4px 0}
+.mut{color:var(--mut);font-size:14px}
+.bulb{transition:r .2s}
+.lbl{font:500 13px Figtree,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#0a1d17;stroke-width:4px;pointer-events:none}
+.street{fill:none;stroke:var(--street);stroke-linecap:round;stroke-linejoin:round}
+.sname{font:italic 500 12px Figtree,sans-serif;fill:#9fc0b2;opacity:.55;letter-spacing:.4px;pointer-events:none}
+
+.lmname{font:600 11px Figtree,sans-serif;fill:#f3e6c8;paint-order:stroke;stroke:#0a1d17;stroke-width:3px;pointer-events:none}
+.hut{cursor:pointer}
+.area{font:15px "Young Serif",serif;fill:#6f978a;letter-spacing:.5px;pointer-events:none}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.garland{display:block;width:100%;height:46px}
+.garland .b{animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+header{position:relative}
+.count{display:inline-flex;align-items:baseline;gap:8px;background:var(--red);color:#fff;border-radius:999px;padding:6px 16px;font-weight:500;white-space:nowrap}
+.count b{font:24px "Young Serif",serif}
+.menu{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.menu td{padding:5px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+.menu td:last-child{text-align:right;white-space:nowrap;color:var(--gold);padding-left:12px}
+details.gz{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:10px}
+details.gz summary{cursor:pointer;font:20px "Young Serif",serif;min-height:32px}
+.tag{font-size:12px;color:var(--bg);background:var(--gold);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 4px}
+.prices div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.prices b{display:block;font:24px "Young Serif",serif;color:var(--gold);white-space:nowrap}
+.prices span{font-size:14px;color:var(--mut)}
+@keyframes tw{0%,100%{opacity:.35}50%{opacity:.8}}
+.glow{animation:tw 3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.glow,.garland .b{animation:none}#snow{display:none}}
+
+/* ---- dopune: glazba, akcije, mobilni prikaz ---- */
+.hright{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.music{font:inherit;font-weight:500;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.music .mi{color:var(--gold);font-size:15px;width:1em;text-align:center}
+.music[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 0 18px #ffc65c33}
+.music small{color:var(--mut);font-size:13px;max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapbox::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,#04100ccc 100%)}
+.zoom,.note{z-index:2}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}
+.acts a,.acts button{font:inherit;font-size:15px;font-weight:500;color:var(--bg);background:var(--gold);border:0;border-radius:10px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer}
+.acts button{color:var(--ink);background:var(--bg);border:1px solid var(--line)}
+.day button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.today{display:inline-block;font-size:12px;font-weight:700;color:var(--bg);background:var(--gold);border-radius:6px;padding:0 6px;margin-left:6px}
+.grab{display:none}
+@media(max-width:900px){
+  header{padding-top:12px;align-items:center}
+  header h1{font-size:28px}
+  header p{font-size:14px}
+  .count{padding:4px 12px}.count b{font-size:20px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * max(3vw,16px));padding-right:16px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .mapbox{height:62svh;min-height:360px}
+  /* detalji kao donja ploča preko karte */
+  #detail{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:52svh;overflow:auto;border-radius:18px 18px 0 0;border-bottom:0;box-shadow:0 -12px 40px #000a;padding-top:8px;overscroll-behavior:contain}
+  #detail .menu{max-height:none}
+  .grab{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 6px}
+  .list{max-height:none}
+}
+
+/* ---- adventski vijenac ---- */
+header{align-items:center}
+.wreath{margin:0 0 -6px;display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 1 300px}
+.wreath svg{width:100%;max-width:300px;height:auto;display:block;overflow:visible}
+.wreath figcaption{font-size:13px;color:var(--mut);text-align:center;line-height:1.3}
+.wreath figcaption span{display:block;color:#8fa79c}
+.flame{animation:flick 1.6s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.08)}60%{transform:scale(1.06,.94)}}
+.tl{animation:twk 2s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:1}50%{opacity:.4}}
+@media(max-width:900px){
+  header{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:4px 10px;align-items:start}
+  header>div:first-child{display:contents}
+  header h1{grid-column:1;grid-row:1;align-self:center}
+  .wreath{grid-column:2;grid-row:1;margin:0}
+  .wreath svg{max-width:118px}
+  .wreath figcaption{font-size:11px}
+  header p,.hright{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){.flame,.tl{animation:none}}
+
+/* odabir dana: Danas / Svi dani kao segmentirana kontrola */
+.day input{flex:1 1 150px}
+.seg{display:flex;margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:100%}
+.seg button{flex:1;font:inherit;font-size:14px;padding:0 4px;white-space:nowrap;color:var(--mut);background:var(--bg);border:0;min-height:40px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{color:var(--bg);background:var(--gold);font-weight:700}
+
+.note{transition:opacity .6s}.note.gone{opacity:0;pointer-events:none}
+.lhint{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.list .lhint button{display:inline-flex;align-items:center;width:auto;flex:none;box-sizing:border-box;font:inherit;font-size:14px;font-weight:500;color:var(--gold);background:none;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer;white-space:nowrap}
+
+#edges{position:absolute;inset:0;pointer-events:none;z-index:2}
+.edge{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:inline-flex;align-items:center;gap:6px;font:500 13px Figtree,sans-serif;color:var(--ink);background:#0a1d17e6;border:1px solid var(--line);border-radius:999px;min-height:32px;padding:0 10px;cursor:pointer;white-space:nowrap;max-width:200px}
+.edge i{width:9px;height:9px;border-radius:50%;flex:none}
+.edge b{display:inline-block;color:var(--gold);font-weight:400}
+.edge:hover,.edge:focus-visible{border-color:var(--gold)}
+
+.mnext{padding:0;width:44px;justify-content:center;font-size:15px;color:var(--gold)}
+.mnext[hidden]{display:none}
+
+.dhead{margin:12px 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--ink);font-weight:700;font-size:14px}
+.dhead:first-of-type{border-top:0}
+#dayout{max-height:52vh;overflow:auto;overscroll-behavior:contain}
+
+/* mobitel: bez bočnog pomicanja (iOS polje datuma, stariji preglednici, zum dvostrukim dodirom) */
+html,body{overflow-x:hidden;max-width:100%}
+@supports(overflow:clip){html,body{overflow-x:clip}}
+.day input{min-width:0;width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block}
+.day input::-webkit-date-and-time-value{text-align:left}
+.day{flex-wrap:nowrap}.day button{flex:none}
+button,a,summary,input,.chip{touch-action:manipulation}
+img,svg,table{max-width:100%}
+
+/* gumb za glazbu: orašar s trubom */
+.music.nutb{min-height:64px;padding:4px 16px 4px 6px;border-radius:18px;gap:10px;text-align:left}
+.nutb .nut{width:40px;height:56px;flex:none;overflow:visible}
+.nutb .mtx{display:flex;flex-direction:column;line-height:1.2}
+.nutb .mtx b{font-weight:700;font-size:15px;width:auto;text-align:left;color:var(--ink)}
+.nutb.on .mtx b{color:var(--gold)}
+.nutb .mtx small{max-width:18ch}
+.nutb .nn{opacity:0}
+.nutb.on .nn{animation:note 2.4s ease-out infinite}
+.nutb.on .nn+.nn{animation-delay:1.2s}
+@keyframes note{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(8px,-16px)}}
+.nutb.on .arm{animation:toot .6s ease-in-out infinite alternate;transform-origin:22px 30px}
+@keyframes toot{to{transform:rotate(-4deg)}}
+.nutb:not(.on) .nut{filter:saturate(.55) brightness(.85)}
+.nutb .zz{opacity:0}.nutb:not(.on) .zz{opacity:.8}
+@media(prefers-reduced-motion:reduce){.nutb.on .nn,.nutb.on .arm{animation:none}.nutb.on .nn{opacity:1}}
+
+/* mobitel: sve kategorije vidljive odjednom (bez klizanja u stranu) */
+@media(max-width:900px){
+  .chips{flex-wrap:wrap;overflow:visible;margin-right:0;padding-right:0;gap:6px}
+  .chip{flex:0 1 auto;font-size:13.5px;padding:0 10px;min-height:38px;gap:6px}
+}
+/* stranica se nikad ne pomiče u stranu; u stranu se pomiče samo karta unutar svog okvira */
+html,body{width:100%;overscroll-behavior-x:none}
+.wrap>*,header>*{min-width:0}

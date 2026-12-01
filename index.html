@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karta Adventa Osijek</title>
+<meta name="description" content="Interaktivna karta Adventa u Osijeku 2026.: Tvrđa, koncerti po danima, klizalište, panoramski kotač, božićni tramvaj i cijene kuhanog vina i fritula.">
+<meta name="theme-color" content="#0c231c">
+<meta property="og:title" content="Advent u Osijeku 2026 – karta">
+<meta property="og:description" content="Sve adventske lokacije, program po danima i cijene na jednoj karti.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<svg class="garland" id="garland" aria-hidden="true" preserveAspectRatio="none"></svg>
+<header>
+  <div>
+    <h1>Advent u Osijeku 2026 – karta</h1>
+    <p>28. studenoga – 31. prosinca 2026. · Tvrđa i središte grada · ulaz besplatan</p>
+    <div class="hright">
+      <button class="music nutb" id="music" aria-pressed="false" aria-label="Božićna glazba"><svg class="nut" viewBox="0 0 40 56" aria-hidden="true">
+        <ellipse cx="20" cy="54" rx="11" ry="2" fill="#000" opacity=".35"/>
+        <rect x="14" y="41" width="5" height="11" fill="#1d3f8a"/><rect x="21" y="41" width="5" height="11" fill="#1d3f8a"/><rect x="13" y="50" width="6.5" height="4" rx="1" fill="#111"/><rect x="20.5" y="50" width="6.5" height="4" rx="1" fill="#111"/>
+        <rect x="12" y="27" width="16" height="15" rx="2" fill="#c8232e"/><rect x="12" y="37" width="16" height="2.4" fill="#f2f2f2"/><rect x="18.6" y="36.8" width="2.8" height="2.8" fill="#ffc65c"/>
+        <circle cx="20" cy="30" r=".9" fill="#ffc65c"/><circle cx="20" cy="33.4" r=".9" fill="#ffc65c"/><path d="M12,27 h4 v9 h-4z" fill="#a81c26"/>
+        <rect x="14" y="14" width="12" height="13" rx="2" fill="#f3d6c0"/><circle cx="17.3" cy="18" r="1" fill="#111"/><circle cx="22.7" cy="18" r="1" fill="#111"/><circle cx="16.4" cy="20.6" r="1.2" fill="#e88a8a" opacity=".7"/><circle cx="23.6" cy="20.6" r="1.2" fill="#e88a8a" opacity=".7"/>
+        <path d="M14,21 q2,7 6,7 q4,0 6,-7 q-2,2.5 -6,2.5 q-4,0 -6,-2.5z" fill="#f2f2f2"/><path d="M16.5,21.2 q3.5,-1.6 7,0 q-3.5,1.4 -7,0z" fill="#e6e6e6"/>
+        <rect x="13" y="3" width="14" height="12" rx="1.5" fill="#111"/><rect x="13" y="12" width="14" height="2.4" fill="#ffc65c"/><path d="M20,3 v-2.6" stroke="#ffc65c" stroke-width="1.2"/><circle cx="20" cy="7.4" r="1.6" fill="#ffc65c"/>
+        <g class="arm"><path d="M26,29 l4,-3" stroke="#c8232e" stroke-width="3.4" stroke-linecap="round"/><path d="M22.5,22.6 L33.5,19.5" stroke="#ffc65c" stroke-width="1.8" stroke-linecap="round"/><path d="M32.6,19.8 l5.2,-4.2 l1.6,6.4z" fill="#ffc65c"/><circle cx="29" cy="20.6" r="1.1" fill="#d9a634"/></g>
+        <text class="nn" x="34" y="12" font-size="9" fill="#ffc65c">♪</text><text class="nn" x="30" y="9" font-size="8" fill="#7df0c8">♫</text>
+        <text class="zz" x="29" y="10" font-size="7" font-weight="700" fill="#9fc0b2">z</text>
+      </svg><span class="mtx"><b class="mi">Upali glazbu</b><small id="musicName" hidden></small></span></button><button class="music mnext" id="musicNext" aria-label="Sljedeća pjesma" title="Sljedeća pjesma" hidden>⏭</button>
+      <div class="count" id="count"></div>
+    </div>
+  </div>
+  <figure class="wreath">
+    <svg id="wreath" viewBox="0 0 240 150" role="img" aria-label="Adventski vijenac"></svg>
+    <figcaption id="wreathCap"></figcaption>
+  </figure>
+</header>
+
+<div class="wrap">
+  <div>
+    <div class="chips" id="chips"></div>
+    <div class="mapbox" id="mapbox">
+      <svg id="map" role="img" aria-label="Shematska karta središta Osijeka s adventskim lokacijama"></svg>
+      <div class="zoom"><button id="zin" aria-label="Povećaj">+</button><button id="zout" aria-label="Smanji">−</button><button id="zre" aria-label="Vrati prikaz" style="font-size:15px">⟲</button></div>
+      <div id="edges" aria-label="Lokacije izvan prikaza"></div>
+      <div class="note">Shematski prikaz, položaji su približni</div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="panel" id="detail" role="dialog" aria-label="Detalji lokacije" hidden></div>
+    <div class="panel">
+      <h3 style="font-size:20px;margin-bottom:8px">Što je na dan…</h3>
+      <div class="day">
+        <input type="date" id="date" min="2026-11-28" max="2026-12-31" aria-label="Odaberi datum">
+        <button id="prev" aria-label="Dan ranije">‹</button><button id="next" aria-label="Dan kasnije">›</button>
+        </div>
+      <div class="seg" role="group" aria-label="Raspon"><button data-mode="today">Danas</button><button data-mode="3">3 dana</button><button data-mode="wknd">Vikend</button><button data-mode="week">Tjedan</button><button data-mode="all">Sve</button>
+      </div>
+      <div id="dayout" class="mut" style="margin-top:8px"></div>
+    </div>
+    <div class="panel">
+      <input id="search" type="search" placeholder="Traži lokaciju ili događaj…" aria-label="Traži">
+      <ul class="list" id="list"></ul>
+    </div>
+  </aside>
+</div>
+
+<section class="band" style="display:block;padding-bottom:8px">
+  <h2 style="font-size:clamp(26px,3vw,34px);margin-bottom:6px">Što se jede i pije – cijene 2026.</h2>
+  <p class="mut" style="margin:0">Grad Osijek je za ovaj Advent ograničio cijene: svaka kućica mora imati barem dva pića i jedno jelo po ograničenoj cijeni. Ostale cijene iz obilaska SiB.hr na dan otvorenja, 28. 11. 2026.</p>
+  <div class="prices">
+    <div><b>do 2 €</b><span>kuhano vino ili čaj (ograničeno)</span></div>
+    <div><b>do 3 €</b><span>fritule, hot dog, langošica (ograničeno)</span></div>
+    <div><b>3–5 €</b><span>fritule s preljevom</span></div>
+    <div><b>7–10 €</b><span>sarma, pljeskavica, burgeri</span></div>
+    <div><b>7 / 5 €</b><span>panoramski kotač (odrasli / djeca)</span></div>
+    <div><b>4 €</b><span>klizanje (+3 € klizaljke)</span></div>
+  </div>
+  <div id="gastro"></div>
+</section>
+
+<section class="band">
+  <div>
+    <h2>Izvan karte</h2>
+    <ul id="outer"></ul>
+  </div>
+  <div>
+    <h2>Korisno</h2>
+    <ul>
+      <li><b>Radno vrijeme kućica u Tvrđi:</b> pon–pet 16–23, sub, ned i blagdanom 16–24.</li>
+      <li><b>Koncerti u Tvrđi:</b> petkom i subotom u 20 h, nedjeljom, ponedjeljkom i četvrtkom u 19 h. Na Božić nema koncerta.</li>
+      <li><b>Klizalište Sokol Centar:</b> 4 €, klizaljke 3 €, karnet 10 ulaza 35 €; radnim danom od 16 h, vikendom od 9:20.</li>
+      <li><b>Božićni tramvaj:</b> 1.–30. 12., 17–19 h, s Trga Ante Starčevića.</li>
+      <li><b>Doček Nove godine:</b> u Tvrđi – dječji s Jurom Brkljačom, navečer Giuliano i Diktatori te Grše.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Izvori</h2>
+    <p class="mut">Program prema Turističkoj zajednici grada Osijeka; cijene iz medijskih obilazaka. Stanje 1. 12. 2026.</p>
+    <p class="mut">Neslužbena karta – nije povezana s Turističkom zajednicom grada Osijeka ni organizatorima Adventa. Za službene informacije vrijedi tzosijek.hr. Podloga karte © OpenStreetMap contributors.</p>
+    <ul class="mut">
+      <li><a href="https://www.tzosijek.hr/advent-u-osijeku-2026-1517">TZ grada Osijeka – Advent u Osijeku 2026. (10. 11.)</a></li>
+      <li><a href="https://sib.net.hr/dogadjanja/1290716/advent-u-osijeku-2026-program/">SiB.hr – program po danima (11. 11.)</a></li>
+      <li><a href="https://sib.net.hr/lifestyle/ostalo/1292844/zapoceo-je-advent-u-osijeku-evo-koliko-cete-izdvojiti-za-fritule-vino-panoramski-kotac/">SiB.hr – cijene na otvorenju (28. 11.)</a></li>
+      <li><a href="https://glas-slavonije.hr/osijek/2026/11/04/grad-snizio-zakup-kucica-dio-cijena-bit-ce-ogranicen-795683/">Glas Slavonije – ograničene cijene (4. 11.)</a></li>
+      <li><a href="https://glas-slavonije.hr/osijek/2026/11/24/u-subotu-se-otvara-klizaliste-sokol-centra-799693/">Glas Slavonije – klizalište Sokol Centar (24. 11.)</a></li>
+      <li><a href="https://www.openstreetmap.org/copyright">OpenStreetMap – podloga karte</a></li>
+    </ul>
+  </div>
+</section>
+
+<script src="data.js"></script>
+<script src="geo.js"></script>
+<script src="app.js"></script>
+<script src="wreath.js"></script>
+<script src="audio.js"></script>
+</body>
+</html>
