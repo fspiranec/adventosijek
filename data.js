@@ -20,9 +20,9 @@ const R=(a,b,t,x)=>[a,b,t,x,1];
 const many=(ds,t,x)=>ds.map(d=>[d,0,t,x]);
 const D=s=>s.split(',').map(x=>{const[d,m]=x.trim().split('.');return '2026-'+m.padStart(2,'0')+'-'+d.padStart(2,'0')});
 
-// Koncerti na pozornici u Tvrđi (TZ grada Osijeka, 10. 11. 2026.): pet–sub 20 h, ned, pon i čet 19 h.
-// Za utorak i srijedu satnica nije objavljena. Na Božić nema koncerta.
-const tvT=d=>{const w=new Date(d+'T12:00').getDay();return w==5||w==6?'20:00':w==0||w==1||w==4?'19:00':'navečer'};
+// Koncerti na pozornici u Tvrđi (TZ grada Osijeka 10. 11., program Dana grada na SiB.hr 28. 11. 2026.):
+// petkom i subotom u 20 h, ostalim danima u 19 h. Na Božić nema koncerta.
+const tvT=d=>{const w=new Date(d+'T12:00').getDay();return w==5||w==6?'20:00':'19:00'};
 const VGP='VGP DJ Collective';
 const STAGE=[['28.11','Petar Grašo – otvorenje Adventa'],['29.11','Erika Crnković'],['30.11',VGP],['1.12',VGP],['2.12','Cubismo – Dan Grada Osijeka'],['3.12','Luka Katić'],['4.12','TS Kas'],['5.12','Vatra'],
  ['6.12','Glazbena škola Franje Kuhača'],['7.12',VGP],['8.12',VGP],['9.12',VGP],['10.12','DJ AndyBoy'],['11.12','Kids from the Sky'],['12.12','Vanna'],['13.12','Brevis'],
@@ -32,7 +32,7 @@ const STAGE=[['28.11','Petar Grašo – otvorenje Adventa'],['29.11','Erika Crnk
 const L=[
  {id:'tvrda',n:'Advent u Tvrđi – Trg Svetog Trojstva',c:'gastro',la:45.56058,lo:18.69577,
   w:'Glavna lokacija: 25 kućica (14 s hranom i pićem, 10 sa suvenirima i rukotvorinama, jedna sa slatkišima), pozornica s koncertom svaki dan, 10 km blagdanske rasvjete i Kućica dobrih djela. Radno vrijeme pon–pet 16–23, sub, ned i blagdanom 16–24.',
-  e:[R('2026-11-28','2026-12-31','','Kućice i koncerti u Tvrđi'),...STAGE,['2026-12-19',0,'17:00','Prvi Osijek Advent Run (start)'],['2026-12-31',0,'','Dječji doček Nove godine – Jure Brkljača'],['2026-12-31',0,'navečer','Doček Nove godine: Giuliano i Diktatori te Grše']],
+  e:[R('2026-11-28','2026-12-31','','Kućice i koncerti u Tvrđi'),...STAGE,['2026-12-02',0,'8:00','Tradicionalna budnica za Dan Grada (HOPGD Zrinski)'],['2026-12-19',0,'17:00','Prvi Osijek Advent Run (start)'],['2026-12-31',0,'','Dječji doček Nove godine – Jure Brkljača'],['2026-12-31',0,'navečer','Doček Nove godine: Giuliano i Diktatori te Grše']],
   g:[['Ograničene cijene (svaka kućica s hranom i pićem: najmanje dva pića i jedno jelo s popisa)',''],['Kuhano vino 0,2 l ili čaj','do 2 €'],['Fritule (130 g)','do 3 €'],['Hot dog, langošica','do 3 €'],['Topla čokolada','do 3 €'],['Domaća kobasica u pecivu (80 g)','do 4 €'],['Cijene s terena (28. 11.)',''],
    ['Kuhano vino 0,2 l / 0,3 l','2 / 3 €'],['Kuhano vino (ovisno o kućici)','2–4 €'],['Kuhana rakija','4 €'],['Kuhani gin','4–5 €'],['Fritule s preljevom (nutella, pistacija, karamela…)','3–5 €'],['Hot dog','oko 4 €'],['Kobasica u pecivu','4–7 €'],['Slavonska kobasica','8 €'],['Langošica / s dodacima','3–4 / do 7 €'],['Germknedle','6 €'],['Božićni medenjaci','2 €'],
    ['Sarma','7 €'],['Pljeskavica / Buckova pljeskavica','7–8 / 9 €'],['Hamburger / cheeseburger','8 / 9 €'],['Osječki cheesy','10 €'],['Slavonska pogača','6 €'],['Pohana palačinka','6 €'],['Tiramisu','5 €'],['Čvarci','6 €'],
@@ -59,7 +59,7 @@ const L=[
   w:'Ulica kneza Trpimira 2A.',e:[['2026-12-22',0,'','15. humanitarni koncert studenata medicine']]}
 ];
 const OUT=[
- ['Dan Grada Osijeka, 2. 12.','koncert grupe Cubismo u Tvrđi i lampionada'],
+ ['Dan Grada Osijeka, 2. 12.','33. lampionada u 18:30 kod Stare pekare (Trg Vatroslava Lisinskog 1); cijeli dan besplatan javni prijevoz (GPP), gradski bazeni 10–18 h i ZOO vrt 9–16 h besplatno; u 19 h Cubismo u Tvrđi'],
  ['Dodjela volonterskih nagrada','3. 12.'],
  ['Kombi teatar i pregled čizmica uoči sv. Nikole','5. 12.']
 ];

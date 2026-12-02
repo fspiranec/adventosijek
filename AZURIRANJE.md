@@ -25,7 +25,6 @@ Pokreće se ručno svako jutro porukom u Claude Codeu:
 
 ## Otvoreno (stanje 1. 12. 2026.)
 
-- Satnica koncerata utorkom i srijedom nije objavljena (prikazuje se „navečer“).
 - 28. i 29. 12.: SiB.hr navodi DJ-VGP, TZ nema unos – nije uneseno.
 - Točna satnica dočeka Nove godine.
 - Radno vrijeme lunaparka i panoramskog kotača.
