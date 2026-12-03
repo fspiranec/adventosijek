@@ -261,10 +261,10 @@ function render(){
   // Program: neovisno o filtrima karte – svi događaji za odabrane dane
   const out=document.getElementById('dayout');
   if(day){const multi=day2&&day2!=day,pv=L.filter(l=>days().some(d=>evOn(l,d).length));let h='';
-    for(const d of days()){const sp=pv.flatMap(l=>evOn(l,d).filter(e=>!e[4]&&e[2]).map(e=>[e[2],e[3],l.n,l.id])).sort((a,b)=>tkey(a[0]).localeCompare(tkey(b[0])));
+    for(const d of days()){const sp=pv.flatMap(l=>evOn(l,d).filter(e=>!e[4]).map(e=>[e[2]||'tijekom dana',e[3],l.n,l.id])).sort((a,b)=>tkey(a[0]).localeCompare(tkey(b[0])));
       if(multi&&sp.length)h+=`<div class="dhead">${['Nedjelja','Ponedjeljak','Utorak','Srijeda','Četvrtak','Petak','Subota'][new Date(d+'T12:00').getDay()]}, ${fmt(d)}${d==today?'<span class="today">danas</span>':''}</div>`;
       h+=sp.map(e=>`<button class="ev" data-id="${e[3]}"><time>${esc(e[0])}</time><span>${esc(e[1])}<small>${esc(e[2])} ›</small></span></button>`).join('')}
-    const allday=pv.filter(l=>days().some(d=>evOn(l,d).some(e=>e[4]||!e[2])));
+    const allday=pv.filter(l=>days().some(d=>evOn(l,d).some(e=>e[4])));
     out.innerHTML=`<p class="psum"><b>${rangeTxt()}</b>${!multi&&day==today?'<span class="today">danas</span>':''} · ${pv.length} aktivnih lokacija</p>`+(h||'<p class="mut">Nema događanja s točnim satom.</p>')+
       (allday.length?`<div class="dhead">Otvoreno cijeli dan</div><div class="allday">${allday.map(l=>`<button data-id="${l.id}"><i style="background:${CATS[l.c].c}"></i>${esc(l.n.split(' – ')[0])}</button>`).join('')}</div>`:'')}
   else out.innerHTML='<p class="mut">Odaberi <b>Danas</b>, <b>Vikend</b>, <b>Tjedan</b> ili datum gore i ovdje se pojavi program po satima.</p>';
