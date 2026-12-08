@@ -61,5 +61,6 @@ const L=[
 const OUT=[
  ['Dan Grada Osijeka, 2. 12.','33. lampionada u 18:30 kod Stare pekare (Trg Vatroslava Lisinskog 1); cijeli dan besplatan javni prijevoz (GPP), gradski bazeni 10–18 h i ZOO vrt 9–16 h besplatno; u 19 h Cubismo u Tvrđi'],
  ['Dodjela volonterskih nagrada','3. 12.'],
+ ['Adventski rok (Studentski zbor), 3.–18. 12.','pub kviz 8. 12. na FAZOS-u (uz prijavu), koncert S.A.R.S. 10. 12. u 20 h, Božićni Movie Night 15. 12. u 20 h na GRAFOS-u, Studentska čobanijada 17. 12. od podneva, Božićna zabava u Campusu 18. 12.'],
  ['Kombi teatar i pregled čizmica uoči sv. Nikole','5. 12.']
 ];
