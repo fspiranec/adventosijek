@@ -23,9 +23,8 @@ Pokreće se ručno svako jutro porukom u Claude Codeu:
 5. **Provjera:** `node --check data.js` i stranica bez grešaka u konzoli.
 6. **Prikaz korisniku:** za svaku promjenu staro → novo s poveznicom i datumom članka; commit i push na `main` tek nakon korisnikova „da“.
 
-## Otvoreno (stanje 1. 12. 2026.)
+## Otvoreno (stanje 29. 12. 2026.)
 
 - 28. i 29. 12.: SiB.hr navodi DJ-VGP, TZ nema unos – nije uneseno.
-- Točna satnica dočeka Nove godine.
 - Radno vrijeme lunaparka i panoramskog kotača.
 - Točan položaj klizališta Sokol Centar na karti (sada uz Sokolski dom, približno).
